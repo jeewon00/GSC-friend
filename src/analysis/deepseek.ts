@@ -1,14 +1,14 @@
 import OpenAI from "openai";
 import { config } from "../config/index.js";
-import type { GSCReport, SlackBlock } from "../types/index.js";
+import type { GSCReport, SEOReportData } from "../types/index.js";
 
 const openai = new OpenAI({
   apiKey: config.deepseek.apiKey,
   baseURL: "https://api.deepseek.com",
-  timeout: 60_000,
+  timeout: 180_000,
 });
 
-export async function analyzeReport(report: GSCReport): Promise<SlackBlock[]> {
+export async function analyzeReport(report: GSCReport): Promise<SEOReportData> {
   const prompt = buildPrompt(report);
 
   console.log("[DeepSeek] 프롬프트 길이:", prompt.length, "자");
@@ -22,26 +22,24 @@ export async function analyzeReport(report: GSCReport): Promise<SlackBlock[]> {
       messages: [
         {
           role: "system",
-          content: `너는 SEO 전문 분석가야. Google Search Console 데이터를 분석하고, 그 결과를 Slack Block Kit JSON으로 직접 구성해서 반환해.
+          content: `SEO 전문 분석가로서 GSC 데이터를 분석하고 JSON으로 반환해. 한국어로 작성. 응답은 간결하게, 텍스트를 짧게 유지해서 토큰을 절약해.
 
-반드시 아래 규칙을 지켜:
-- 응답은 { "blocks": [...] } 형태의 JSON이어야 해
-- Slack Block Kit 문법만 사용해 (header, section, divider, context 등)
-- 모든 텍스트는 한국어로 작성해
-- mrkdwn 포맷을 적극 활용해 (볼드, 이모지, 리스트 등)
-- 데이터 수치는 정확하게 포함해
-- 내용 구성은 자유롭게 하되, 아래 항목을 반드시 포함해:
-  1. 리포트 제목과 기간
-  2. 핵심 지표 요약 (클릭, 노출, CTR, 게재순위)
-  3. 일별 추이에서 발견되는 특이점
-  4. 디바이스/국가별 인사이트
-  5. 상위 키워드 & 페이지 분석
-  6. 종합 평가와 개선 제안
-- 보기 좋게 divider, 이모지, 볼드를 적절히 활용해서 가독성을 높여줘`,
+JSON 구조:
+{"overview":{"score":0~100,"assessment":"문제 진단 중심 2문장","highlights":["특이사항 3개(수치나열X, 변화와 원인 중심)"]},"metrics":{"clicks":{"value":N,"trend":"up|down|stable","changePercent":N},"impressions":{...},"ctr":{...},"position":{...}},"dailyTrend":[{"date":"MM/DD","clicks":N,"impressions":N}],"keywords":[{"keyword":"","clicks":N,"impressions":N,"ctr":0~1,"position":N,"category":"브랜드|정보탐색|거래|네비게이션","priority":"high|medium|low","insight":"주목 이유 한줄"}],"opportunities":[{"keyword":"","impressions":N,"ctr":0~1,"position":N,"suggestion":"구체적 개선안"}],"categoryBreakdown":[{"category":"","count":N,"totalClicks":N,"avgPosition":N}],"pages":[{"path":"경로만","clicks":N,"impressions":N,"ctr":0~1,"position":N,"insight":"문제점/기회 한줄"}],"devices":[{"device":"","percentage":N,"clicks":N}],"countries":[{"country":"","clicks":N,"impressions":N,"percentage":N}],"insights":[{"type":"positive|warning|action","priority":"high|medium|low","title":"","description":"원인+영향 1-2문장"}],"recommendations":[{"priority":"high|medium|low","action":"실행 가능한 구체적 액션"}]}
+
+핵심 규칙:
+- keywords: 이상치/변동이 있는 것만 5개. insight는 짧게.
+- opportunities: 고노출·저CTR 3개. suggestion은 해당 키워드 맞춤 개선안.
+- pages: 특이사항 있는 5개만.
+- insights: 5개. 원인 분석 + 놓치고 있는 기회를 수치로. 설명은 1-2문장으로 짧게.
+- recommendations: 5개. 추상적 조언 금지, "어떤 페이지의 무엇을 어떻게" 수준.
+- devices/countries: 간결하게.
+- 수치 나열보다 패턴 발견, 원인 분석, 구체적 솔루션에 집중.`,
         },
         { role: "user", content: prompt },
       ],
       response_format: { type: "json_object" },
+      max_tokens: 8192,
       temperature: 0.3,
     });
 
@@ -56,12 +54,10 @@ export async function analyzeReport(report: GSCReport): Promise<SlackBlock[]> {
 
     console.log("[DeepSeek] 응답 길이:", content.length, "자");
 
-    const parsed = JSON.parse(content);
-    const blocks = parsed.blocks as SlackBlock[];
+    const data = JSON.parse(content) as SEOReportData;
+    console.log("[DeepSeek] 분석 완료 - 점수:", data.overview.score, "/ 인사이트:", data.insights.length, "개");
 
-    console.log("[DeepSeek] 생성된 블록 수:", blocks.length);
-
-    return blocks;
+    return data;
   } catch (error: any) {
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     console.error(`[DeepSeek] API 요청 실패 (${elapsed}초 경과)`);
@@ -111,5 +107,5 @@ ${countries
   .map((c) => `${c.keys[0]} | 클릭: ${c.clicks}, 노출: ${c.impressions}`)
   .join("\n")}
 
-이 데이터를 분석하여 Slack Block Kit JSON으로 구성해줘.`;
+이 데이터를 분석해줘.`;
 }

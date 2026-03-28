@@ -25,8 +25,8 @@ export async function fetchGSCReport(): Promise<GSCReport> {
     });
 
   const [queriesRes, pagesRes, devicesRes, countriesRes, datesRes] = await Promise.all([
-    query(["query"], 10),
-    query(["page"], 10),
+    query(["query"], 20),
+    query(["page"], 15),
     query(["device"], 10),
     query(["country"], 10),
     query(["date"], 7),
