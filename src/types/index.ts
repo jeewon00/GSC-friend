@@ -1,4 +1,4 @@
-export interface GSCQueryRow {
+export interface GSCRow {
   keys: string[];
   clicks: number;
   impressions: number;
@@ -9,8 +9,11 @@ export interface GSCQueryRow {
 export interface GSCReport {
   siteUrl: string;
   dateRange: { start: string; end: string };
-  queries: GSCQueryRow[];
-  pages: GSCQueryRow[];
+  queries: GSCRow[];
+  pages: GSCRow[];
+  devices: GSCRow[];
+  countries: GSCRow[];
+  dates: GSCRow[];
   summary: {
     totalClicks: number;
     totalImpressions: number;
@@ -19,9 +22,7 @@ export interface GSCReport {
   };
 }
 
-export interface SEOAnalysis {
-  summary: string;
-  highlights: string[];
-  concerns: string[];
-  recommendations: string[];
+export interface SlackBlock {
+  type: string;
+  [key: string]: unknown;
 }

@@ -12,11 +12,11 @@ async function run() {
     console.log("[GSC-friend] GSC 데이터 수집 중...");
     const report = await fetchGSCReport();
 
-    console.log("[GSC-friend] DeepSeek 분석 중...");
-    const analysis = await analyzeReport(report);
+    console.log("[GSC-friend] DeepSeek 분석 및 Slack Block Kit 생성 중...");
+    const blocks = await analyzeReport(report);
 
     console.log("[GSC-friend] Slack 전송 중...");
-    await sendSlackReport(report, analysis);
+    await sendSlackReport(blocks);
 
     console.log("[GSC-friend] 완료!");
   } catch (error) {

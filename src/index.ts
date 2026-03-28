@@ -13,10 +13,10 @@ async function executeReport() {
     const report = await fetchGSCReport();
     console.log("[GSC-friend] GSC 데이터 수집 완료");
 
-    const analysis = await analyzeReport(report);
+    const blocks = await analyzeReport(report);
     console.log("[GSC-friend] AI 분석 완료");
 
-    await sendSlackReport(report, analysis);
+    await sendSlackReport(blocks);
     console.log("[GSC-friend] Slack 리포트 전송 완료");
   } catch (error) {
     console.error("[GSC-friend] 리포트 실행 실패:", error);
