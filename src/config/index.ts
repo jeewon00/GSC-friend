@@ -13,7 +13,8 @@ export const config = {
     model: "deepseek-chat",
   },
   slack: {
-    webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+    botToken: process.env.SLACK_BOT_TOKEN!,
+    channelId: process.env.SLACK_CHANNEL_ID!,
   },
 } as const;
 
@@ -23,7 +24,8 @@ export function validateConfig() {
     ["GOOGLE_CLIENT_ID", config.google.clientId],
     ["GOOGLE_CLIENT_SECRET", config.google.clientSecret],
     ["DEEPSEEK_API_KEY", config.deepseek.apiKey],
-    ["SLACK_WEBHOOK_URL", config.slack.webhookUrl],
+    ["SLACK_BOT_TOKEN", config.slack.botToken],
+    ["SLACK_CHANNEL_ID", config.slack.channelId],
   ] as const;
 
   const missing = required.filter(([, value]) => !value).map(([key]) => key);

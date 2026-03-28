@@ -16,7 +16,8 @@
     "googleapis": "^171.4.0",
     "node-cron": "^3.0.3",
     "open": "^11.0.0",
-    "openai": "^4.85.4"
+    "openai": "^4.85.4",
+    "puppeteer": "^24.40.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
