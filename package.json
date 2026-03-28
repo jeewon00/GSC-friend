@@ -1,0 +1,28 @@
+{
+  "name": "gsc-friend",
+  "version": "1.0.0",
+  "description": "Google Search Console SEO 리포트를 DeepSeek AI로 분석하여 Slack으로 전송",
+  "type": "module",
+  "scripts": {
+    "auth": "tsx src/auth/setup.ts",
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "run-once": "tsx src/run-once.ts",
+    "test-gsc": "tsx src/test-gsc.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "googleapis": "^171.4.0",
+    "node-cron": "^3.0.3",
+    "open": "^11.0.0",
+    "openai": "^4.85.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/node-cron": "^3.0.11",
+    "@types/open": "^6.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
